@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_beranda"
+        android:title="@string/menu_home" />
+    <item
+        android:id="@+id/nav_katalog"
+        android:icon="@drawable/ic_katalog"
+        android:title="@string/menu_katalog" />
+    <item
+        android:id="@+id/nav_karyawan"
+        android:icon="@drawable/ic_karyawan"
+        android:title="@string/menu_karyawan" />
+    <item
+        android:id="@+id/nav_usaha"
+        android:icon="@drawable/ic_usaha"
+        android:title="@string/menu_usaha" />
+    <item
+        android:id="@+id/nav_pelanggan"
+        android:icon="@drawable/ic_pelanggan"
+        android:title="@string/menu_pelanggan" />
+</menu>
