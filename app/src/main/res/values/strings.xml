@@ -59,4 +59,52 @@
     <string name="label_belum_ada_data">Belum ada data. Tambahkan data baru untuk mulai.</string>
     <string name="format_jumlah_orang">%1$d orang</string>
     <string name="format_jumlah_pelanggan">%1$d pelanggan</string>
+
+    <string name="menu_kredit">Kredit</string>
+    <string name="menu_manajemen">Manajemen</string>
+    <string name="tagline">Catat kredit toko jadi lebih mudah</string>
+    <string name="label_memuat">Memuat aplikasi…</string>
+    <string name="deskripsi_logo">Logo AngsurinAja</string>
+
+    <string name="judul_login">Masuk ke Akun</string>
+    <string name="subjudul_login">Silakan masuk untuk mengelola kredit toko Anda.</string>
+    <string name="judul_register">Buat Akun Baru</string>
+    <string name="subjudul_register">Isi data berikut untuk mendaftarkan akun.</string>
+    <string name="hint_username">Username</string>
+    <string name="hint_password">Password</string>
+    <string name="label_status">Status</string>
+    <string name="aksi_login">Login</string>
+    <string name="aksi_register">Register</string>
+    <string name="aksi_reset">Reset</string>
+    <string name="teks_belum_punya_akun">Belum punya akun?</string>
+    <string name="aksi_buat_disini">Buat disini</string>
+    <string name="teks_sudah_punya_akun">Sudah punya akun?</string>
+    <string name="aksi_masuk_disini">Masuk disini</string>
+    <string name="error_username_kosong">Username wajib diisi</string>
+    <string name="error_password_kosong">Password wajib diisi</string>
+    <string name="pesan_login_gagal">Login gagal. Periksa username, password, dan status.</string>
+    <string name="format_login_berhasil">Login berhasil sebagai %1$s</string>
+    <string-array name="daftar_status">
+        <item>Admin</item>
+        <item>User</item>
+    </string-array>
+
+    <string name="label_selamat_datang">Selamat datang,</string>
+    <string name="chip_status_admin">Admin • Akses Penuh</string>
+    <string name="chip_status_user">User • Akses Terbatas</string>
+    <string name="deskripsi_avatar">Foto profil</string>
+    <string name="aksi_logout">Logout</string>
+    <string name="dialog_judul_logout">Keluar dari akun?</string>
+    <string name="dialog_pesan_logout">Anda harus login kembali untuk menggunakan aplikasi.</string>
+    <string name="aksi_batal">Batal</string>
+    <string name="aksi_keluar">Keluar</string>
+
+    <string name="judul_informasi_akses">Informasi Akses</string>
+    <string name="info_akses_admin">Anda login sebagai Admin. Semua fitur dapat digunakan: ringkasan keuangan, katalog dan simulasi kredit, pengelolaan pelanggan, serta menu Manajemen usaha dan karyawan.</string>
+    <string name="info_akses_user">Anda login sebagai User. Anda dapat melihat katalog, simulasi kredit, dan daftar pelanggan. Menambah atau mengubah data serta menu Manajemen hanya untuk Admin.</string>
+    <string name="judul_fitur_dibatasi">Fitur Lainnya Dibatasi</string>
+    <string name="pesan_fitur_dibatasi">Ringkasan piutang, kas, dan laba hanya dapat dilihat oleh Admin.</string>
+    <string name="judul_menu_terkunci">Akses Terkunci</string>
+    <string name="pesan_menu_terkunci">Menu ini hanya dapat diakses oleh Admin</string>
+    <string name="nama_pengguna_bawaan">Pengguna</string>
 </resources>

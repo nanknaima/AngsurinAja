@@ -11,4 +11,10 @@
     <color name="latar">#F4F6FA</color>
     <color name="teks_gelap">#1B1F2A</color>
     <color name="teks_putih">#FFFFFF</color>
+    <color name="biru_muda">#EAF2FF</color>
+    <color name="biru_pucat">#DBEAFE</color>
+    <color name="teks_abu">#667085</color>
+    <color name="garis">#D0D5DD</color>
+    <color name="kuning_lembut">#FEF0C7</color>
+    <color name="cokelat_peringatan">#B54708</color>
 </resources>

@@ -20,6 +20,8 @@ import com.example.angsurinaja.util.PerhitunganKredit.StatusTagihan;
 import com.google.android.material.card.MaterialCardView;
 
 public class PelangganFragment extends Fragment {
+    private static final String ARG_STATUS = "status";
+
     private LinearLayout containerPelanggan;
     private TextView tvJumlahPelanggan;
     private TextView tvPiutangPelanggan;
@@ -28,13 +30,30 @@ public class PelangganFragment extends Fragment {
         super(R.layout.fragment_pelanggan);
     }
 
+    public static PelangganFragment newInstance(String status) {
+        Bundle arguments = new Bundle();
+        arguments.putString(ARG_STATUS, status);
+        PelangganFragment fragment = new PelangganFragment();
+        fragment.setArguments(arguments);
+        return fragment;
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         containerPelanggan = view.findViewById(R.id.containerPelanggan);
         tvJumlahPelanggan = view.findViewById(R.id.tvJumlahPelangganPage);
         tvPiutangPelanggan = view.findViewById(R.id.tvPiutangPelanggan);
-        view.findViewById(R.id.btnTambahPelanggan).setOnClickListener(v -> tampilkanFormPelanggan());
+
+        Bundle arguments = getArguments();
+        boolean admin = arguments != null
+                && DashboardActivity.STATUS_ADMIN.equals(arguments.getString(ARG_STATUS));
+        View btnTambahPelanggan = view.findViewById(R.id.btnTambahPelanggan);
+        if (admin) {
+            btnTambahPelanggan.setOnClickListener(v -> tampilkanFormPelanggan());
+        } else {
+            btnTambahPelanggan.setVisibility(View.GONE);
+        }
         tampilkanPelanggan();
     }
 

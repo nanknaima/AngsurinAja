@@ -10,23 +10,42 @@ import androidx.fragment.app.Fragment;
 
 import com.example.angsurinaja.data.DataStore;
 import com.example.angsurinaja.util.FormatUtil;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 public class HomeFragment extends Fragment {
+    private static final String ARG_STATUS = "status";
+
+    private boolean admin;
 
     public HomeFragment() {
         super(R.layout.fragment_home);
     }
 
+    public static HomeFragment newInstance(String status) {
+        Bundle arguments = new Bundle();
+        arguments.putString(ARG_STATUS, status);
+        HomeFragment fragment = new HomeFragment();
+        fragment.setArguments(arguments);
+        return fragment;
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        view.findViewById(R.id.btnHomeKatalog).setOnClickListener(v -> pilihMenu(R.id.nav_katalog));
-        view.findViewById(R.id.btnHomePelanggan).setOnClickListener(v -> pilihMenu(R.id.nav_pelanggan));
+        Bundle arguments = getArguments();
+        admin = arguments != null
+                && DashboardActivity.STATUS_ADMIN.equals(arguments.getString(ARG_STATUS));
+
+        ((TextView) view.findViewById(R.id.tvInfoAkses))
+                .setText(admin ? R.string.info_akses_admin : R.string.info_akses_user);
+        view.findViewById(R.id.cardRingkasan).setVisibility(admin ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.cardFiturDibatasi).setVisibility(admin ? View.GONE : View.VISIBLE);
+
+        view.findViewById(R.id.btnHomeKatalog).setOnClickListener(v -> pilihMenu(R.id.nav_kredit, 0));
+        view.findViewById(R.id.btnHomePelanggan).setOnClickListener(v -> pilihMenu(R.id.nav_kredit, 1));
         perbaruiDashboard(view);
     }
 
@@ -42,12 +61,14 @@ public class HomeFragment extends Fragment {
         DataStore store = DataStore.getInstance();
         long sekarang = System.currentTimeMillis();
 
-        ((TextView) view.findViewById(R.id.tvTotalPiutang))
-                .setText(FormatUtil.rupiah(store.totalPiutang()));
-        ((TextView) view.findViewById(R.id.tvKas))
-                .setText(FormatUtil.rupiah(store.kasDiterimaBulan(sekarang)));
-        ((TextView) view.findViewById(R.id.tvLaba))
-                .setText(FormatUtil.rupiah(store.labaBersihBulan(sekarang)));
+        if (admin) {
+            ((TextView) view.findViewById(R.id.tvTotalPiutang))
+                    .setText(FormatUtil.rupiah(store.totalPiutang()));
+            ((TextView) view.findViewById(R.id.tvKas))
+                    .setText(FormatUtil.rupiah(store.kasDiterimaBulan(sekarang)));
+            ((TextView) view.findViewById(R.id.tvLaba))
+                    .setText(FormatUtil.rupiah(store.labaBersihBulan(sekarang)));
+        }
         ((TextView) view.findViewById(R.id.tvJumlahPelanggan))
                 .setText(String.valueOf(store.semuaPelanggan().size()));
         ((TextView) view.findViewById(R.id.tvDashboardDate))
@@ -58,8 +79,9 @@ public class HomeFragment extends Fragment {
                         .format(new Date(sekarang)));
     }
 
-    private void pilihMenu(int menuId) {
-        BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottomNav);
-        bottomNav.setSelectedItemId(menuId);
+    private void pilihMenu(int idMenu, int indeksTab) {
+        if (requireActivity() instanceof DashboardActivity) {
+            ((DashboardActivity) requireActivity()).bukaMenu(idMenu, indeksTab);
+        }
     }
 }
