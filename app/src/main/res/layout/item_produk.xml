@@ -15,47 +15,74 @@
         android:orientation="vertical"
         android:padding="10dp">
 
-        <ImageView
-            android:id="@+id/ivProduk"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="128dp"
-            android:contentDescription="Gambar produk"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_elektronik" />
+            android:layout_height="118dp">
+
+            <ImageView
+                android:id="@+id/ivProduk"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/biru_muda"
+                android:contentDescription="@string/deskripsi_foto_barang"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_elektronik" />
+
+            <TextView
+                android:id="@+id/tvStokProduk"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_margin="6dp"
+                android:paddingHorizontal="7dp"
+                android:paddingVertical="3dp"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvNamaProduk"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
             android:maxLines="2"
             android:textColor="#182230"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvHargaProduk"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="#174EA6"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="2dp"
+            android:textColor="#182230"
+            android:textSize="12sp" />
 
         <TextView
+            android:id="@+id/tvHargaKredit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Bisa dicicil"
-            android:textColor="#16803C"
-            android:textSize="12sp" />
+            android:layout_marginTop="2dp"
+            android:textColor="@color/teks_abu"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvAngsuranProduk"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#174EA6"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBeli"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Beli"
+            android:layout_marginTop="6dp"
+            android:text="@string/aksi_lihat_detail"
+            android:textSize="12sp"
             app:cornerRadius="10dp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

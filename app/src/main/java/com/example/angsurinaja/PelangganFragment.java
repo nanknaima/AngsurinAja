@@ -4,8 +4,11 @@ import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -14,27 +17,32 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.angsurinaja.data.DataStore;
+import com.example.angsurinaja.model.AkunPengguna;
+import com.example.angsurinaja.model.Kredit;
 import com.example.angsurinaja.model.Pelanggan;
+import com.example.angsurinaja.model.Peran;
 import com.example.angsurinaja.util.FormatUtil;
+import com.example.angsurinaja.util.HakAkses;
 import com.example.angsurinaja.util.PerhitunganKredit.StatusTagihan;
 import com.google.android.material.card.MaterialCardView;
 
-public class PelangganFragment extends Fragment {
-    private static final String ARG_STATUS = "status";
+import java.util.ArrayList;
+import java.util.List;
 
+public class PelangganFragment extends Fragment {
     private LinearLayout containerPelanggan;
     private TextView tvJumlahPelanggan;
     private TextView tvPiutangPelanggan;
+    private Peran peran = Peran.PELANGGAN;
+    private String username;
 
     public PelangganFragment() {
         super(R.layout.fragment_pelanggan);
     }
 
-    public static PelangganFragment newInstance(String status) {
-        Bundle arguments = new Bundle();
-        arguments.putString(ARG_STATUS, status);
+    public static PelangganFragment newInstance(Peran peran, String username) {
         PelangganFragment fragment = new PelangganFragment();
-        fragment.setArguments(arguments);
+        fragment.setArguments(ArgumenPengguna.buat(peran, username));
         return fragment;
     }
 
@@ -44,12 +52,11 @@ public class PelangganFragment extends Fragment {
         containerPelanggan = view.findViewById(R.id.containerPelanggan);
         tvJumlahPelanggan = view.findViewById(R.id.tvJumlahPelangganPage);
         tvPiutangPelanggan = view.findViewById(R.id.tvPiutangPelanggan);
+        peran = ArgumenPengguna.peran(getArguments());
+        username = ArgumenPengguna.username(getArguments());
 
-        Bundle arguments = getArguments();
-        boolean admin = arguments != null
-                && DashboardActivity.STATUS_ADMIN.equals(arguments.getString(ARG_STATUS));
         View btnTambahPelanggan = view.findViewById(R.id.btnTambahPelanggan);
-        if (admin) {
+        if (HakAkses.boleh(peran, HakAkses.Izin.TAMBAH_PELANGGAN)) {
             btnTambahPelanggan.setOnClickListener(v -> tampilkanFormPelanggan());
         } else {
             btnTambahPelanggan.setVisibility(View.GONE);
@@ -103,7 +110,7 @@ public class PelangganFragment extends Fragment {
             tambahTeks(detail, pelanggan.getNama(), 16, true, "#182230");
             tambahTeks(detail, pelanggan.getNoHp(), 13, false, "#667085");
             long sisaPiutang = store.sisaPiutangPelanggan(pelanggan.getId());
-            tambahTeks(detail, "Sisa piutang: " + FormatUtil.rupiah(sisaPiutang),
+            tambahTeks(detail, getString(R.string.format_sisa_piutang, FormatUtil.rupiah(sisaPiutang)),
                     12, true, "#174EA6");
             row.addView(detail);
 
@@ -141,16 +148,16 @@ public class PelangganFragment extends Fragment {
             String teleponValue = telepon.getText().toString().trim();
             String alamatValue = alamat.getText().toString().trim();
             if (namaValue.isEmpty() || teleponValue.isEmpty() || alamatValue.isEmpty()) {
-                if (namaValue.isEmpty()) nama.setError("Nama wajib diisi.");
-                if (teleponValue.isEmpty()) telepon.setError("Nomor telepon wajib diisi.");
-                if (alamatValue.isEmpty()) alamat.setError("Alamat wajib diisi.");
+                if (namaValue.isEmpty()) nama.setError(getString(R.string.error_nama_kosong));
+                if (teleponValue.isEmpty()) telepon.setError(getString(R.string.error_telepon_kosong));
+                if (alamatValue.isEmpty()) alamat.setError(getString(R.string.error_alamat_kosong));
                 return;
             }
             DataStore.getInstance().tambahPelanggan(
                     new Pelanggan(namaValue, teleponValue, alamatValue));
             dialog.dismiss();
             tampilkanPelanggan();
-            Toast.makeText(requireContext(), "Pelanggan berhasil ditambahkan.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.pesan_pelanggan_ditambah, Toast.LENGTH_SHORT).show();
         }));
         dialog.show();
     }
@@ -158,23 +165,120 @@ public class PelangganFragment extends Fragment {
     private void tampilkanDetail(Pelanggan pelanggan) {
         DataStore store = DataStore.getInstance();
         long sekarang = System.currentTimeMillis();
-        String detail = pelanggan.getNoHp() + "\n"
-                + pelanggan.getAlamat() + "\n\n"
-                + "Status tagihan: " + statusLabel(store.statusPelanggan(pelanggan.getId(), sekarang)) + "\n"
-                + "Sisa piutang: " + FormatUtil.rupiah(store.sisaPiutangPelanggan(pelanggan.getId()));
-        new AlertDialog.Builder(requireContext())
+        StringBuilder detail = new StringBuilder()
+                .append(pelanggan.getNoHp()).append("\n")
+                .append(pelanggan.getAlamat()).append("\n\n")
+                .append(getString(R.string.format_status_tagihan,
+                        statusLabel(store.statusPelanggan(pelanggan.getId(), sekarang)))).append("\n")
+                .append(getString(R.string.format_sisa_piutang,
+                        FormatUtil.rupiah(store.sisaPiutangPelanggan(pelanggan.getId()))));
+        for (Kredit kredit : store.kreditAktifPelanggan(pelanggan.getId())) {
+            detail.append("\n\n• ").append(kredit.getNamaBarang()).append("\n  ")
+                    .append(getString(R.string.format_sisa_tagihan, FormatUtil.rupiah(kredit.getSisa())))
+                    .append("\n  ")
+                    .append(getString(R.string.format_cicilan_berikutnya,
+                            FormatUtil.tanggal(kredit.getTanggalCicilanBerikutnya())));
+        }
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
                 .setTitle(pelanggan.getNama())
-                .setMessage(detail)
-                .setPositiveButton(android.R.string.ok, null)
+                .setMessage(detail.toString())
+                .setPositiveButton(android.R.string.ok, null);
+        if (HakAkses.boleh(peran, HakAkses.Izin.CATAT_PEMBAYARAN)
+                && !store.kreditAktifPelanggan(pelanggan.getId()).isEmpty()) {
+            builder.setNeutralButton(R.string.aksi_catat_pembayaran,
+                    (d, w) -> tampilkanFormPembayaran(pelanggan));
+        }
+        if (HakAkses.boleh(peran, HakAkses.Izin.HAPUS_DATA)) {
+            builder.setNegativeButton(R.string.aksi_hapus, (d, w) -> konfirmasiHapus(pelanggan));
+        }
+        builder.show();
+    }
+
+    private void tampilkanFormPembayaran(Pelanggan pelanggan) {
+        List<Kredit> kreditAktif = DataStore.getInstance().kreditAktifPelanggan(pelanggan.getId());
+        LinearLayout form = buatKolom();
+        form.setPadding(dp(20), dp(8), dp(20), 0);
+
+        Spinner spKredit = new Spinner(requireContext());
+        List<String> label = new ArrayList<>();
+        for (Kredit kredit : kreditAktif) {
+            label.add(getString(R.string.format_pilihan_kredit,
+                    kredit.getNamaBarang(), FormatUtil.rupiah(kredit.getSisa())));
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_item, label);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spKredit.setAdapter(adapter);
+        form.addView(spKredit);
+
+        EditText nominal = buatInput(R.string.hint_nominal_pembayaran, InputType.TYPE_CLASS_NUMBER);
+        form.addView(nominal);
+        spKredit.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
+                nominal.setText(String.valueOf(kreditAktif.get(position).getNominalCicilanBerikutnya()));
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.format_judul_pembayaran, pelanggan.getNama()))
+                .setView(form)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.aksi_simpan, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            Kredit kredit = kreditAktif.get(spKredit.getSelectedItemPosition());
+            long nilai;
+            try {
+                nilai = Long.parseLong(nominal.getText().toString().trim());
+            } catch (NumberFormatException exception) {
+                nominal.setError(getString(R.string.error_nominal_tidak_valid));
+                return;
+            }
+            if (nilai <= 0 || nilai > kredit.getSisa()) {
+                nominal.setError(getString(R.string.format_error_nominal_maksimal,
+                        FormatUtil.rupiah(kredit.getSisa())));
+                return;
+            }
+            DataStore.getInstance().catatPembayaran(kredit, nilai,
+                    getString(R.string.catatan_pembayaran_cicilan), idPenagih());
+            dialog.dismiss();
+            tampilkanPelanggan();
+            Toast.makeText(requireContext(), getString(R.string.format_pembayaran_dicatat,
+                    FormatUtil.rupiah(nilai)), Toast.LENGTH_SHORT).show();
+        }));
+        dialog.show();
+    }
+
+    private int idPenagih() {
+        AkunPengguna akun = DataStore.getInstance().cariAkun(username);
+        if (akun != null && akun.getPeran() == Peran.KARYAWAN) return akun.getIdTerkait();
+        return 0;
+    }
+
+    private void konfirmasiHapus(Pelanggan pelanggan) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.judul_hapus_pelanggan)
+                .setMessage(getString(R.string.format_konfirmasi_hapus_pelanggan, pelanggan.getNama()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.aksi_hapus, (d, w) -> {
+                    DataStore.getInstance().hapusPelanggan(pelanggan.getId());
+                    tampilkanPelanggan();
+                    Toast.makeText(requireContext(), R.string.pesan_pelanggan_dihapus, Toast.LENGTH_SHORT).show();
+                })
                 .show();
     }
 
     private String statusLabel(StatusTagihan status) {
         switch (status) {
-            case LANCAR: return "Lancar";
-            case BELUM_BAYAR: return "Belum bayar";
-            case MACET: return "Macet";
-            default: return "Lunas";
+            case LANCAR: return getString(R.string.status_lancar);
+            case BELUM_BAYAR: return getString(R.string.status_belum_bayar);
+            case MACET: return getString(R.string.status_macet);
+            default: return getString(R.string.status_lunas);
         }
     }
 

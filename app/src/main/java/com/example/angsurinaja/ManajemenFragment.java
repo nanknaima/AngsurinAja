@@ -9,34 +9,33 @@ import androidx.fragment.app.Fragment;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.example.angsurinaja.model.Peran;
+import com.example.angsurinaja.util.HakAkses;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 public class ManajemenFragment extends Fragment {
-    private static final String ARG_STATUS = "status";
 
     public ManajemenFragment() {
         super(R.layout.fragment_manajemen);
     }
 
-    public static ManajemenFragment newInstance(String status) {
-        Bundle arguments = new Bundle();
-        arguments.putString(ARG_STATUS, status);
+    public static ManajemenFragment newInstance(Peran peran, String username) {
         ManajemenFragment fragment = new ManajemenFragment();
-        fragment.setArguments(arguments);
+        fragment.setArguments(ArgumenPengguna.buat(peran, username));
         return fragment;
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        Bundle arguments = getArguments();
-        String status = arguments == null ? null : arguments.getString(ARG_STATUS);
-        boolean admin = DashboardActivity.STATUS_ADMIN.equals(status);
+        Peran peran = ArgumenPengguna.peran(getArguments());
+        String username = ArgumenPengguna.username(getArguments());
+        boolean bolehAkses = HakAkses.boleh(peran, HakAkses.Izin.AKSES_MANAJEMEN);
 
-        view.findViewById(R.id.layoutTerkunci).setVisibility(admin ? View.GONE : View.VISIBLE);
-        view.findViewById(R.id.layoutManajemen).setVisibility(admin ? View.VISIBLE : View.GONE);
-        if (!admin) {
+        view.findViewById(R.id.layoutTerkunci).setVisibility(bolehAkses ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.layoutManajemen).setVisibility(bolehAkses ? View.VISIBLE : View.GONE);
+        if (!bolehAkses) {
             return;
         }
 
@@ -50,7 +49,7 @@ public class ManajemenFragment extends Fragment {
                 if (position == 1) {
                     return new KaryawanFragment();
                 }
-                return new UsahaFragment();
+                return UsahaFragment.newInstance(peran, username);
             }
 
             @Override

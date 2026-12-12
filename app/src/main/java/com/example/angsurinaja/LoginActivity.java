@@ -12,12 +12,14 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.angsurinaja.data.DataStore;
+import com.example.angsurinaja.model.AkunPengguna;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.util.Locale;
-
 public class LoginActivity extends AppCompatActivity {
+    private static final int POSISI_ADMIN = 0;
+
     private TextInputLayout tilUsername;
     private TextInputLayout tilPassword;
     private TextInputEditText etUsername;
@@ -56,7 +58,7 @@ public class LoginActivity extends AppCompatActivity {
     private void prosesLogin() {
         String username = teksDari(etUsername);
         String password = teksDari(etPassword);
-        String status = spinnerStatus.getSelectedItem().toString();
+        boolean statusAdmin = spinnerStatus.getSelectedItemPosition() == POSISI_ADMIN;
 
         tilUsername.setError(username.isEmpty() ? getString(R.string.error_username_kosong) : null);
         tilPassword.setError(password.isEmpty() ? getString(R.string.error_password_kosong) : null);
@@ -64,27 +66,19 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        if (!akunValid(username, password, status)) {
+        AkunPengguna akun = DataStore.getInstance().masuk(username, password, statusAdmin);
+        if (akun == null) {
             Toast.makeText(this, R.string.pesan_login_gagal, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        Toast.makeText(this, getString(R.string.format_login_berhasil, status), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.format_login_berhasil,
+                getString(DashboardActivity.labelStatus(akun.getPeran()))), Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, DashboardActivity.class);
-        intent.putExtra(DashboardActivity.EXTRA_USERNAME, username.toLowerCase(Locale.ROOT));
-        intent.putExtra(DashboardActivity.EXTRA_STATUS, status);
+        intent.putExtra(DashboardActivity.EXTRA_USERNAME, akun.getUsername());
+        intent.putExtra(DashboardActivity.EXTRA_PERAN, akun.getPeran().name());
         startActivity(intent);
         finish();
-    }
-
-    private boolean akunValid(String username, String password, String status) {
-        if (DashboardActivity.STATUS_ADMIN.equals(status)) {
-            return username.equalsIgnoreCase("nanang") && password.equals("admin123");
-        }
-        if (DashboardActivity.STATUS_USER.equals(status)) {
-            return username.equalsIgnoreCase("kasir") && password.equals("kasir123");
-        }
-        return false;
     }
 
     private void resetForm() {

@@ -22,22 +22,37 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardAvatar"
             android:layout_width="48dp"
             android:layout_height="48dp"
+            android:clickable="true"
+            android:contentDescription="@string/aksi_buka_profil"
+            android:focusable="true"
             app:cardBackgroundColor="@color/biru_muda"
             app:cardCornerRadius="24dp"
             app:cardElevation="0dp">
 
             <ImageView
+                android:id="@+id/ivAvatarIkon"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:layout_gravity="center"
                 android:contentDescription="@string/deskripsi_avatar"
                 android:src="@drawable/ic_person"
                 app:tint="@color/biru" />
+
+            <ImageView
+                android:id="@+id/ivAvatarFoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/deskripsi_avatar"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
+            android:id="@+id/layoutNamaPengguna"
+            android:background="?attr/selectableItemBackground"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"

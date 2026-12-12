@@ -7,10 +7,10 @@ import java.util.List;
 
 public class Karyawan {
     private int id;
-    private final String nama;
+    private String nama;
     private final String jabatan;
     private final long gajiPokok;
-    private final double persenBonus;     // persen dari total tagihan yang ia tagih
+    private final double persenBonus;
     private final long potonganPerAlpa;
     private final List<Absensi> daftarAbsensi = new ArrayList<>();
 
@@ -26,6 +26,7 @@ public class Karyawan {
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getNama() { return nama; }
+    public void setNama(String nama) { this.nama = nama; }
     public String getJabatan() { return jabatan; }
     public long getGajiPokok() { return gajiPokok; }
     public double getPersenBonus() { return persenBonus; }
@@ -34,7 +35,6 @@ public class Karyawan {
 
     public void tambahAbsensi(Absensi a) { daftarAbsensi.add(a); }
 
-    // Berapa kali status tertentu muncul pada bulan acuan
     public int hitungJumlah(Absensi.Status status, long acuanBulan) {
         int jumlah = 0;
         for (Absensi a : daftarAbsensi) {

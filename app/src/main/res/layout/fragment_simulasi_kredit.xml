@@ -25,7 +25,7 @@
                 android:id="@+id/tvSimulationTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Simulasi kredit"
+                android:text="@string/judul_simulasi"
                 android:textColor="#182230"
                 android:textSize="24sp"
                 android:textStyle="bold" />
@@ -55,22 +55,24 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Uang muka"
+                        android:text="@string/label_uang_muka"
                         android:textColor="#667085"
                         android:textSize="14sp" />
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilUangMuka"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:hint="Masukkan uang muka"
-                        app:prefixText="Rp ">
+                        android:hint="@string/hint_uang_muka"
+                        app:prefixText="@string/prefix_rupiah">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etUangMuka"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="number"
+                            android:maxLength="12"
                             android:singleLine="true" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -78,7 +80,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Tenor"
+                        android:text="@string/label_tenor"
                         android:textColor="#667085"
                         android:textSize="14sp" />
 
@@ -86,7 +88,7 @@
                         android:id="@+id/spinnerTenor"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
-                        android:contentDescription="Pilih tenor kredit" />
+                        android:contentDescription="@string/deskripsi_pilih_tenor" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -107,7 +109,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Estimasi cicilan per bulan"
+                        android:text="@string/label_estimasi_cicilan"
                         android:textColor="#667085"
                         android:textSize="14sp" />
 
@@ -116,10 +118,19 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Rp 0"
+                        android:text="@string/nilai_nol_rupiah"
                         android:textColor="#174EA6"
                         android:textSize="28sp"
                         android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvRincianSimulasi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="#344054"
+                        android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -132,7 +143,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
-        android:text="Lanjutkan pengajuan"
+        android:text="@string/aksi_lanjutkan_pengajuan"
         app:cornerRadius="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

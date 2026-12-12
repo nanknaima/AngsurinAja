@@ -9,20 +9,20 @@ import androidx.fragment.app.Fragment;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.example.angsurinaja.model.Peran;
+import com.example.angsurinaja.util.HakAkses;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 public class KreditFragment extends Fragment {
-    private static final String ARG_STATUS = "status";
     private static final String ARG_TAB_AWAL = "tab_awal";
 
     public KreditFragment() {
         super(R.layout.fragment_kredit);
     }
 
-    public static KreditFragment newInstance(String status, int tabAwal) {
-        Bundle arguments = new Bundle();
-        arguments.putString(ARG_STATUS, status);
+    public static KreditFragment newInstance(Peran peran, String username, int tabAwal) {
+        Bundle arguments = ArgumenPengguna.buat(peran, username);
         arguments.putInt(ARG_TAB_AWAL, tabAwal);
         KreditFragment fragment = new KreditFragment();
         fragment.setArguments(arguments);
@@ -33,8 +33,10 @@ public class KreditFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         Bundle arguments = getArguments();
-        String status = arguments == null ? DashboardActivity.STATUS_USER : arguments.getString(ARG_STATUS);
+        Peran peran = ArgumenPengguna.peran(arguments);
+        String username = ArgumenPengguna.username(arguments);
         int tabAwal = arguments == null ? 0 : arguments.getInt(ARG_TAB_AWAL, 0);
+        boolean kreditSaya = HakAkses.boleh(peran, HakAkses.Izin.LIHAT_KREDIT_SAYA);
 
         TabLayout tabKredit = view.findViewById(R.id.tabKredit);
         ViewPager2 pagerKredit = view.findViewById(R.id.pagerKredit);
@@ -44,9 +46,11 @@ public class KreditFragment extends Fragment {
             @Override
             public Fragment createFragment(int position) {
                 if (position == 1) {
-                    return PelangganFragment.newInstance(status);
+                    return kreditSaya
+                            ? KreditSayaFragment.newInstance(peran, username)
+                            : PelangganFragment.newInstance(peran, username);
                 }
-                return new KatalogFragment();
+                return KatalogFragment.newInstance(peran, username);
             }
 
             @Override
@@ -56,7 +60,11 @@ public class KreditFragment extends Fragment {
         });
 
         new TabLayoutMediator(tabKredit, pagerKredit, (tab, position) -> {
-            tab.setText(position == 1 ? R.string.menu_pelanggan : R.string.menu_katalog);
+            if (position == 0) {
+                tab.setText(R.string.menu_katalog);
+            } else {
+                tab.setText(kreditSaya ? R.string.menu_kredit_saya : R.string.menu_pelanggan);
+            }
         }).attach();
 
         if (tabAwal > 0) {

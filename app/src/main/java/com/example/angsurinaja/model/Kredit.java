@@ -7,12 +7,13 @@ import java.util.List;
 
 public class Kredit {
     private int id;
+    private int produkId;
     private final int pelangganId;
     private final JenisKredit jenis;
     private final String namaBarang;
     private final long hargaTotal;
     private final long uangMuka;
-    private final long hargaModal;   // harga beli barang oleh toko
+    private final long hargaModal;
     private final double bungaPersenPerTahun;
     private final int tenorBulan;
     private final long tanggalMulai;
@@ -32,16 +33,15 @@ public class Kredit {
         this.bungaPersenPerTahun = bungaPersenPerTahun;
         this.tenorBulan = tenorBulan;
         this.tanggalMulai = tanggalMulai;
-        // Kendaraan/elektronik: jatuh tempo dihitung dari tenor.
-        // Sembako: pakai tanggal yang diisi pemilik toko.
         this.tanggalJatuhTempo = jenis.isAdaTenor()
                 ? PerhitunganKredit.hitungTanggalJatuhTempo(tanggalMulai, tenorBulan)
                 : tanggalJatuhTempo;
     }
 
-    // ---- Getter ----
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
+    public int getProdukId() { return produkId; }
+    public void setProdukId(int produkId) { this.produkId = produkId; }
     public int getPelangganId() { return pelangganId; }
     public JenisKredit getJenis() { return jenis; }
     public String getNamaBarang() { return namaBarang; }
@@ -54,19 +54,16 @@ public class Kredit {
     public long getTanggalJatuhTempo() { return tanggalJatuhTempo; }
     public List<Pembayaran> getDaftarPembayaran() { return daftarPembayaran; }
 
-    // ---- Logika ----
     public void tambahPembayaran(Pembayaran p) { daftarPembayaran.add(p); }
 
-    // Yang masih harus dicicil pelanggan (di luar uang muka)
     public long getTotalKredit() {
         if (jenis.isAdaTenor()) {
             long pokok = PerhitunganKredit.hitungPokok(hargaTotal, uangMuka);
             return PerhitunganKredit.hitungTotalKredit(pokok, bungaPersenPerTahun, tenorBulan);
         }
-        return hargaTotal; // sembako: tanpa bunga
+        return hargaTotal;
     }
 
-    // Nilai penjualan bagi toko = uang muka + total kredit (sudah termasuk bunga)
     public long getNilaiPenjualan() {
         return uangMuka + getTotalKredit();
     }
@@ -81,9 +78,39 @@ public class Kredit {
         return PerhitunganKredit.hitungSisa(getTotalKredit(), getTotalDibayar());
     }
 
+    public boolean isAktif() {
+        return getSisa() > 0;
+    }
+
     public long getCicilanPerBulan() {
         if (!jenis.isAdaTenor()) return 0;
         return PerhitunganKredit.hitungCicilanPerBulan(getTotalKredit(), tenorBulan);
+    }
+
+    public int getJumlahCicilan() {
+        return jenis.isAdaTenor() ? tenorBulan : 1;
+    }
+
+    public int getCicilanTerbayar() {
+        if (!isAktif()) return getJumlahCicilan();
+        if (!jenis.isAdaTenor()) return 0;
+        long cicilan = getCicilanPerBulan();
+        if (cicilan <= 0) return 0;
+        return (int) Math.min(getTotalDibayar() / cicilan, tenorBulan);
+    }
+
+    public long getTanggalCicilanBerikutnya() {
+        if (!isAktif()) return 0;
+        if (!jenis.isAdaTenor()) return tanggalJatuhTempo;
+        int cicilanKe = Math.min(getCicilanTerbayar() + 1, tenorBulan);
+        return PerhitunganKredit.hitungTanggalJatuhTempo(tanggalMulai, cicilanKe);
+    }
+
+    public long getNominalCicilanBerikutnya() {
+        if (!isAktif()) return 0;
+        if (!jenis.isAdaTenor()) return getSisa();
+        long sudahMasukCicilanIni = getTotalDibayar() - (long) getCicilanTerbayar() * getCicilanPerBulan();
+        return Math.min(getCicilanPerBulan() - sudahMasukCicilanIni, getSisa());
     }
 
     public int getTunggakanBulan(long sekarang) {
@@ -102,7 +129,6 @@ public class Kredit {
                 getTunggakanBulan(sekarang), getHariLewatTempo(sekarang));
     }
 
-    // Nominal yang seharusnya sudah dibayar tapi belum
     public long getNominalTunggakan(long sekarang) {
         if (getSisa() <= 0) return 0;
         if (jenis.isAdaTenor()) {

@@ -17,4 +17,8 @@
     <color name="garis">#D0D5DD</color>
     <color name="kuning_lembut">#FEF0C7</color>
     <color name="cokelat_peringatan">#B54708</color>
+    <color name="merah_lembut">#FEE4E2</color>
+    <color name="merah_tua">#B42318</color>
+    <color name="hijau_lembut">#D1FADF</color>
+    <color name="hijau_tua">#067647</color>
 </resources>

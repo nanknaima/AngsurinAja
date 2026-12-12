@@ -1,39 +1,62 @@
 package com.example.angsurinaja.model;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Produk {
-    public enum Kategori {
-        ELEKTRONIK,
-        KENDARAAN,
-        ALAT_RUMAH_TANGGA
-    }
+    public static final int[] TENOR_TERSEDIA = {6, 12, 24, 36};
 
-    private String id;
+    private int id;
     private String nama;
     private String deskripsi;
-    private Kategori kategori;
-    private BigDecimal harga;
+    private JenisKredit kategori;
+    private long harga;
     private int stok;
-    private String imageUrl;
+    private String foto;
+    private long uangMukaMinimal;
+    private double bungaPersenPerTahun;
+    private final List<PilihanTenor> daftarTenor = new ArrayList<>();
 
-    public Produk() {
-        this.harga = BigDecimal.ZERO;
-    }
-
-    public Produk(String id, String nama, String deskripsi, Kategori kategori,
-                  BigDecimal harga, int stok, String imageUrl) {
-        this.id = id;
+    public Produk(String nama, String deskripsi, JenisKredit kategori, long harga, int stok,
+                  String foto, long uangMukaMinimal, double bungaPersenPerTahun) {
         this.nama = nama;
         this.deskripsi = deskripsi;
         this.kategori = kategori;
-        this.harga = harga == null ? BigDecimal.ZERO : harga;
+        this.harga = harga;
         this.stok = stok;
-        this.imageUrl = imageUrl;
+        this.foto = foto;
+        this.uangMukaMinimal = uangMukaMinimal;
+        this.bungaPersenPerTahun = bungaPersenPerTahun;
     }
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public void isiTenorOtomatis(int... daftarBulan) {
+        daftarTenor.clear();
+        for (int bulan : daftarBulan) {
+            daftarTenor.add(PilihanTenor.hitungOtomatis(harga, uangMukaMinimal, bungaPersenPerTahun, bulan));
+        }
+    }
+
+    public PilihanTenor cariTenor(int bulan) {
+        for (PilihanTenor tenor : daftarTenor) {
+            if (tenor.getTenorBulan() == bulan) return tenor;
+        }
+        return null;
+    }
+
+    public PilihanTenor tenorAngsuranTerendah() {
+        PilihanTenor terendah = null;
+        for (PilihanTenor tenor : daftarTenor) {
+            if (terendah == null || tenor.getAngsuranPerBulan() < terendah.getAngsuranPerBulan()) {
+                terendah = tenor;
+            }
+        }
+        return terendah;
+    }
+
+    public boolean isTersedia() { return stok > 0; }
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
     public String getNama() { return nama; }
     public void setNama(String nama) { this.nama = nama; }
@@ -41,17 +64,27 @@ public class Produk {
     public String getDeskripsi() { return deskripsi; }
     public void setDeskripsi(String deskripsi) { this.deskripsi = deskripsi; }
 
-    public Kategori getKategori() { return kategori; }
-    public void setKategori(Kategori kategori) { this.kategori = kategori; }
+    public JenisKredit getKategori() { return kategori; }
+    public void setKategori(JenisKredit kategori) { this.kategori = kategori; }
 
-    public BigDecimal getHarga() { return harga; }
-    public void setHarga(BigDecimal harga) {
-        this.harga = harga == null ? BigDecimal.ZERO : harga;
-    }
+    public long getHarga() { return harga; }
+    public void setHarga(long harga) { this.harga = harga; }
 
     public int getStok() { return stok; }
     public void setStok(int stok) { this.stok = stok; }
 
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public String getFoto() { return foto; }
+    public void setFoto(String foto) { this.foto = foto; }
+
+    public long getUangMukaMinimal() { return uangMukaMinimal; }
+    public void setUangMukaMinimal(long uangMukaMinimal) { this.uangMukaMinimal = uangMukaMinimal; }
+
+    public double getBungaPersenPerTahun() { return bungaPersenPerTahun; }
+    public void setBungaPersenPerTahun(double bunga) { this.bungaPersenPerTahun = bunga; }
+
+    public List<PilihanTenor> getDaftarTenor() { return daftarTenor; }
+    public void setDaftarTenor(List<PilihanTenor> tenorBaru) {
+        daftarTenor.clear();
+        daftarTenor.addAll(tenorBaru);
+    }
 }

@@ -3,12 +3,15 @@ package com.example.angsurinaja;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -16,32 +19,72 @@ import androidx.fragment.app.Fragment;
 import com.example.angsurinaja.data.DataStore;
 import com.example.angsurinaja.model.BarangMasuk;
 import com.example.angsurinaja.model.BiayaOperasional;
+import com.example.angsurinaja.model.Peran;
+import com.example.angsurinaja.model.PilihanTenor;
+import com.example.angsurinaja.model.Produk;
 import com.example.angsurinaja.util.FormatUtil;
+import com.example.angsurinaja.util.FotoUtil;
+import com.example.angsurinaja.util.HakAkses;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 public class UsahaFragment extends Fragment {
     private LinearLayout containerBarangMasuk;
+    private LinearLayout containerDaftarBarang;
     private TextView tvLabaUsaha;
     private TextView tvRingkasanUsaha;
     private TextView tvBulanUsaha;
+    private Peran peran = Peran.PELANGGAN;
+    private Consumer<String> penerimaFoto;
+
+    private final ActivityResultLauncher<String> pemilihGambar = registerForActivityResult(
+            new ActivityResultContracts.GetContent(), uri -> {
+                Consumer<String> penerima = penerimaFoto;
+                penerimaFoto = null;
+                if (penerima == null || uri == null) return;
+                penerima.accept(FotoUtil.salinKeInternal(requireContext(), uri, "barang"));
+            });
+
+    private final KelolaBarang.PemilihFoto pemilihFoto = hasil -> {
+        penerimaFoto = hasil;
+        pemilihGambar.launch("image/*");
+    };
 
     public UsahaFragment() {
         super(R.layout.fragment_usaha);
     }
 
+    public static UsahaFragment newInstance(Peran peran, String username) {
+        UsahaFragment fragment = new UsahaFragment();
+        fragment.setArguments(ArgumenPengguna.buat(peran, username));
+        return fragment;
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        peran = ArgumenPengguna.peran(getArguments());
         containerBarangMasuk = view.findViewById(R.id.containerBarangMasuk);
+        containerDaftarBarang = view.findViewById(R.id.containerDaftarBarang);
         tvLabaUsaha = view.findViewById(R.id.tvLabaUsaha);
         tvRingkasanUsaha = view.findViewById(R.id.tvRingkasanUsaha);
         tvBulanUsaha = view.findViewById(R.id.tvBulanUsaha);
-        view.findViewById(R.id.btnCatatBarang).setOnClickListener(v -> tampilkanFormBarang());
+
+        boolean bolehKelola = HakAkses.boleh(peran, HakAkses.Izin.KELOLA_BARANG);
+        View btnCatatBarang = view.findViewById(R.id.btnCatatBarang);
+        View btnTambahBarang = view.findViewById(R.id.btnTambahBarangUsaha);
+        btnCatatBarang.setVisibility(bolehKelola ? View.VISIBLE : View.GONE);
+        btnTambahBarang.setVisibility(bolehKelola ? View.VISIBLE : View.GONE);
+        btnCatatBarang.setOnClickListener(v ->
+                KelolaBarang.tampilkanFormBarangMasuk(this, null, this::perbaruiHalaman));
+        btnTambahBarang.setOnClickListener(v ->
+                KelolaBarang.tampilkanFormBarang(this, null, pemilihFoto, this::perbaruiHalaman));
         view.findViewById(R.id.btnCatatBiaya).setOnClickListener(v -> tampilkanFormBiaya());
         perbaruiHalaman();
     }
@@ -55,21 +98,24 @@ public class UsahaFragment extends Fragment {
     }
 
     private void perbaruiHalaman() {
+        if (!isAdded()) return;
         DataStore store = DataStore.getInstance();
         long sekarang = System.currentTimeMillis();
         tvBulanUsaha.setText(new SimpleDateFormat("MMMM yyyy", new Locale("id", "ID"))
                 .format(new Date(sekarang)));
         tvLabaUsaha.setText(FormatUtil.rupiah(store.labaBersihBulan(sekarang)));
-        tvRingkasanUsaha.setText(
-                store.jumlahKreditBulan(sekarang) + " transaksi penjualan  ·  "
-                        + FormatUtil.rupiah(store.totalPenjualanBulan(sekarang)) + " omzet\n"
-                        + store.jumlahUnitMasukBulan(sekarang) + " unit barang masuk  ·  "
-                        + FormatUtil.rupiah(store.totalBiayaBulan(sekarang)) + " biaya");
+        tvRingkasanUsaha.setText(getString(R.string.format_ringkasan_usaha,
+                store.jumlahKreditBulan(sekarang),
+                FormatUtil.rupiah(store.totalPenjualanBulan(sekarang)),
+                store.jumlahUnitMasukBulan(sekarang),
+                FormatUtil.rupiah(store.totalBiayaBulan(sekarang))));
+
+        tampilkanDaftarBarang();
 
         containerBarangMasuk.removeAllViews();
         List<BarangMasuk> barangMasuk = store.semuaBarangMasuk();
         if (barangMasuk.isEmpty()) {
-            tambahPesanKosong();
+            tambahPesanKosong(containerBarangMasuk);
             return;
         }
         for (int i = barangMasuk.size() - 1; i >= 0 && i >= barangMasuk.size() - 5; i--) {
@@ -78,54 +124,64 @@ public class UsahaFragment extends Fragment {
             LinearLayout content = buatKolom();
             card.addView(content);
             tambahTeks(content, barang.getNamaBarang(), 16, true, "#182230");
-            tambahTeks(content, barang.getJumlah() + " unit  ·  "
-                    + FormatUtil.tanggal(barang.getTanggal()), 13, false, "#667085");
-            tambahTeks(content, "Modal: " + FormatUtil.rupiah(barang.getHargaBeliTotal()),
-                    13, true, "#174EA6");
+            tambahTeks(content, getString(R.string.format_unit_dan_tanggal,
+                    barang.getJumlah(), FormatUtil.tanggal(barang.getTanggal())), 13, false, "#667085");
+            tambahTeks(content, getString(R.string.format_modal,
+                    FormatUtil.rupiah(barang.getHargaBeliTotal())), 13, true, "#174EA6");
             containerBarangMasuk.addView(card);
         }
     }
 
-    private void tampilkanFormBarang() {
-        LinearLayout form = buatKolom();
-        form.setPadding(dp(20), dp(8), dp(20), 0);
-        EditText nama = buatInput(R.string.hint_nama_barang, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        EditText jumlah = buatInput(R.string.hint_jumlah, InputType.TYPE_CLASS_NUMBER);
-        EditText harga = buatInput(R.string.hint_total_harga_beli, InputType.TYPE_CLASS_NUMBER);
-        form.addView(nama);
-        form.addView(jumlah);
-        form.addView(harga);
+    private void tampilkanDaftarBarang() {
+        containerDaftarBarang.removeAllViews();
+        List<Produk> daftarProduk = DataStore.getInstance().semuaProduk();
+        if (daftarProduk.isEmpty()) {
+            tambahPesanKosong(containerDaftarBarang);
+            return;
+        }
+        boolean bolehKelola = HakAkses.boleh(peran, HakAkses.Izin.KELOLA_BARANG);
+        for (Produk produk : daftarProduk) {
+            MaterialCardView card = buatKartu();
+            LinearLayout content = buatKolom();
+            card.addView(content);
+            tambahTeks(content, produk.getNama(), 16, true, "#182230");
+            tambahTeks(content, getString(R.string.format_kategori_dan_stok,
+                    getString(produk.getKategori().getLabelRes()), produk.getStok()), 13, false,
+                    produk.isTersedia() ? "#667085" : "#B42318");
+            PilihanTenor tenor = produk.tenorAngsuranTerendah();
+            String harga = getString(R.string.format_harga_cash, FormatUtil.rupiah(produk.getHarga()));
+            if (tenor != null) {
+                harga += "  ·  " + getString(R.string.format_angsuran_tenor,
+                        FormatUtil.rupiah(tenor.getAngsuranPerBulan()), tenor.getTenorBulan());
+            }
+            tambahTeks(content, harga, 13, true, "#174EA6");
 
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.dialog_catat_barang)
-                .setView(form)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.aksi_simpan, null)
-                .create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String namaValue = nama.getText().toString().trim();
-            int jumlahValue;
-            long hargaValue;
-            try {
-                jumlahValue = Integer.parseInt(jumlah.getText().toString().trim());
-                hargaValue = Long.parseLong(harga.getText().toString().trim());
-            } catch (NumberFormatException exception) {
-                Toast.makeText(requireContext(), "Jumlah dan harga harus berupa angka.", Toast.LENGTH_SHORT).show();
-                return;
+            if (bolehKelola) {
+                LinearLayout aksi = new LinearLayout(requireContext());
+                aksi.setGravity(Gravity.END);
+                aksi.addView(buatTombolTeks(R.string.aksi_edit, v ->
+                        KelolaBarang.tampilkanFormBarang(this, produk, pemilihFoto, this::perbaruiHalaman)));
+                aksi.addView(buatTombolTeks(R.string.aksi_stok_masuk, v ->
+                        KelolaBarang.tampilkanFormBarangMasuk(this, produk, this::perbaruiHalaman)));
+                aksi.addView(buatTombolTeks(R.string.aksi_hapus, v ->
+                        KelolaBarang.konfirmasiHapus(this, produk, this::perbaruiHalaman)));
+                content.addView(aksi);
             }
-            if (namaValue.isEmpty() || jumlahValue <= 0 || hargaValue <= 0) {
-                if (namaValue.isEmpty()) nama.setError("Nama barang wajib diisi.");
-                if (jumlahValue <= 0) jumlah.setError("Jumlah harus lebih dari nol.");
-                if (hargaValue <= 0) harga.setError("Harga harus lebih dari nol.");
-                return;
-            }
-            DataStore.getInstance().tambahBarangMasuk(
-                    new BarangMasuk(namaValue, jumlahValue, hargaValue, System.currentTimeMillis()));
-            dialog.dismiss();
-            perbaruiHalaman();
-            Toast.makeText(requireContext(), "Barang masuk berhasil dicatat.", Toast.LENGTH_SHORT).show();
-        }));
-        dialog.show();
+            card.setOnClickListener(v ->
+                    KelolaBarang.tampilkanDetail(this, produk, peran, pemilihFoto, this::perbaruiHalaman));
+            containerDaftarBarang.addView(card);
+        }
+    }
+
+    private MaterialButton buatTombolTeks(int teks, View.OnClickListener aksi) {
+        MaterialButton tombol = new MaterialButton(requireContext(), null,
+                com.google.android.material.R.attr.borderlessButtonStyle);
+        tombol.setText(teks);
+        tombol.setTextSize(12);
+        tombol.setMinWidth(0);
+        tombol.setMinimumWidth(0);
+        tombol.setOnClickListener(aksi);
+        return tombol;
     }
 
     private void tampilkanFormBiaya() {
@@ -149,19 +205,19 @@ public class UsahaFragment extends Fragment {
             try {
                 nominalValue = Long.parseLong(nominal.getText().toString().trim());
             } catch (NumberFormatException exception) {
-                nominal.setError("Masukkan nominal biaya yang valid.");
+                nominal.setError(getString(R.string.error_nominal_biaya_tidak_valid));
                 return;
             }
             if (keteranganValue.isEmpty() || nominalValue <= 0) {
-                if (keteranganValue.isEmpty()) keterangan.setError("Keterangan wajib diisi.");
-                if (nominalValue <= 0) nominal.setError("Nominal harus lebih dari nol.");
+                if (keteranganValue.isEmpty()) keterangan.setError(getString(R.string.error_keterangan_kosong));
+                if (nominalValue <= 0) nominal.setError(getString(R.string.error_nominal_nol));
                 return;
             }
             DataStore.getInstance().tambahBiaya(
                     new BiayaOperasional(keteranganValue, nominalValue, System.currentTimeMillis()));
             dialog.dismiss();
             perbaruiHalaman();
-            Toast.makeText(requireContext(), "Biaya operasional berhasil dicatat.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.pesan_biaya_dicatat, Toast.LENGTH_SHORT).show();
         }));
         dialog.show();
     }
@@ -202,12 +258,12 @@ public class UsahaFragment extends Fragment {
         parent.addView(label);
     }
 
-    private void tambahPesanKosong() {
+    private void tambahPesanKosong(LinearLayout parent) {
         TextView label = new TextView(requireContext());
         label.setText(R.string.label_belum_ada_data);
         label.setTextColor(0xFF667085);
         label.setPadding(dp(8), dp(12), dp(8), dp(12));
-        containerBarangMasuk.addView(label);
+        parent.addView(label);
     }
 
     private int dp(int value) {

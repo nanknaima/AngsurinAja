@@ -11,7 +11,7 @@
         android:id="@+id/tvKatalogTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Pilih produk"
+        android:text="@string/judul_katalog"
         android:textColor="#182230"
         android:textSize="24sp"
         android:textStyle="bold"
@@ -19,16 +19,53 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <LinearLayout
+        android:id="@+id/layoutAksiKatalog"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvKatalogTitle">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTambahBarangKatalog"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="5dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/biru"
+            android:text="@string/aksi_tambah_barang"
+            android:textColor="@color/teks_putih"
+            android:textSize="12sp"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_tambah"
+            app:iconTint="@color/teks_putih" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBarangMasukKatalog"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:text="@string/aksi_barang_masuk"
+            android:textSize="12sp"
+            app:cornerRadius="12dp" />
+    </LinearLayout>
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/searchLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:hint="Cari produk"
+        android:layout_marginTop="12dp"
+        android:hint="@string/hint_cari_produk"
         app:boxBackgroundMode="outline"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvKatalogTitle">
+        app:layout_constraintTop_toBottomOf="@id/layoutAksiKatalog">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etSearch"
@@ -58,30 +95,47 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipAll"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Semua" />
+                android:text="@string/chip_semua" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipElektronik"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Elektronik" />
+                android:text="@string/jenis_elektronik" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipKendaraan"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Kendaraan" />
+                android:text="@string/jenis_kendaraan" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipRumahTangga"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Alat Rumah Tangga" />
+                android:text="@string/jenis_sembako" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/tvKatalogKosong"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:text="@string/label_katalog_kosong"
+        android:textColor="@color/teks_abu"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/categoryScroll" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvProduk"
